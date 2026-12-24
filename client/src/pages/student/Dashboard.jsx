@@ -55,6 +55,7 @@ export default function StudentDashboard() {
               <SubjectAttendanceCard subjects={d.attendance.bySubject} />
             </div>
             <UpcomingCard assignments={d.upcoming} link={`${base}/assignments`} />
+            <ProgressCard subjects={d.syllabus} link={`${base}/syllabus`} />
           </section>
           <section className="secondary-column" aria-label="Schedule and progress">
             <CalendarCard
@@ -63,7 +64,6 @@ export default function StudentDashboard() {
               link={`${base}/attendance`} loading={calendar.isFetching}
             />
             <ScheduleCard dateLabel={dateLabel} lessons={d.schedule} isWorkingDay={d.today.isWorkingDay} link={`${base}/${viewed.isParent ? 'timetable' : 'schedule'}`} />
-            <ProgressCard subjects={d.syllabus} link={`${base}/syllabus`} />
           </section>
         </div>
       )}

@@ -3,6 +3,7 @@ import PageHeader from '../../components/PageHeader.jsx';
 import { PageBody, ErrorNote, Empty, Loading } from '../../components/ui.jsx';
 import { useViewedStudent, ParentBanner, NoChildLinked } from '../../hooks/useViewedStudent.jsx';
 import { api } from '../../api/client.js';
+import RoutineDayView, { TONE_CLASS } from '../../components/RoutineDayView.jsx';
 import { DAY_NAMES, DAY_SHORT, isoWeekday } from '../../utils/dates.js';
 
 // /student/schedule and /parent/timetable — the class's weekly routine (read-only)
@@ -25,7 +26,10 @@ export default function SchedulePage() {
         {isPending ? <Loading /> : data && (data.slots.length === 0 ? (
           <div className="card"><Empty title="No timetable yet">The school hasn't set up the routine for this class yet.</Empty></div>
         ) : (
-          <div className="card table-card routine-wrap">
+          <>
+          <RoutineDayView days={data.days} periods={data.periods} slots={data.slots}
+            describe={(slot) => ({ title: slot.subject?.name, detail: [slot.teacher, slot.room].filter(Boolean).join(' · '), tone: TONE_CLASS[slot.subject?.tone] || 'lavender' })} />
+          <div className="card table-card routine-wrap week-table">
             <table className="routine-grid">
               <thead>
                 <tr><th className="period-col">Period</th>{data.days.map((d) => <th key={d} className={d === today ? 'today-col' : ''}><span className="day-long">{DAY_NAMES[d]}</span><span className="day-short">{DAY_SHORT[d]}</span></th>)}</tr>
@@ -49,6 +53,7 @@ export default function SchedulePage() {
               </tbody>
             </table>
           </div>
+          </>
         ))}
       </PageBody>
     </>

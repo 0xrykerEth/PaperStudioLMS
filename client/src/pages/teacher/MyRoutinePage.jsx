@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import PageHeader from '../../components/PageHeader.jsx';
 import { PageBody, ErrorNote, Loading } from '../../components/ui.jsx';
 import { api } from '../../api/client.js';
+import RoutineDayView, { TONE_CLASS } from '../../components/RoutineDayView.jsx';
 import { DAY_NAMES, DAY_SHORT, isoWeekday } from '../../utils/dates.js';
 
 // Read-only weekly timetable for the logged-in teacher
@@ -15,7 +16,10 @@ export default function MyRoutinePage() {
       <PageBody>
         <ErrorNote error={error} />
         {isPending ? <Loading /> : data && (
-          <div className="card table-card routine-wrap">
+          <>
+          <RoutineDayView days={data.days} periods={data.periods} slots={data.slots}
+            describe={(slot) => ({ title: slot.batch.name, detail: [slot.subject?.name, slot.room].filter(Boolean).join(' · '), tone: TONE_CLASS[slot.subject?.tone] || 'lavender', to: `../classes/${slot.batch._id}` })} />
+          <div className="card table-card routine-wrap week-table">
             <table className="routine-grid">
               <thead>
                 <tr><th className="period-col">Period</th>{data.days.map((d) => <th key={d} className={d === today ? 'today-col' : ''}><span className="day-long">{DAY_NAMES[d]}</span><span className="day-short">{DAY_SHORT[d]}</span></th>)}</tr>
@@ -39,6 +43,7 @@ export default function MyRoutinePage() {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </PageBody>
     </>

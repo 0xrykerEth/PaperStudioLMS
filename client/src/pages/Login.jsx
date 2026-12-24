@@ -4,6 +4,7 @@ import { useAuth } from '../auth/AuthProvider.jsx';
 import { useBranding } from '../branding/BrandingProvider.jsx';
 import { ROLE_HOME } from '../navigation.js';
 import Icon from '../components/Icon.jsx';
+import BlossomTree, { FallingPetals } from '../components/BlossomTree.jsx';
 
 const ROLE_TABS = [
   { value: 'student', label: 'Student', icon: 'GraduationCap' },
@@ -23,6 +24,7 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [role, setRole] = useState(readRole);
   const pickRole = (value) => {
     setRole(value);
@@ -49,29 +51,67 @@ export default function Login() {
   };
 
   return (
-    <div className="login-page">
-      <form className="login-card" onSubmit={submit}>
-        <div className="login-brand">
-          {branding.logoUrl && <img src={branding.logoUrl} alt="" />}
+    <div className="login-page with-blossom">
+      <div className="glass-orbs" aria-hidden="true"><i /><i /><i /><i /></div>
+      <FallingPetals />
+      <aside className="login-art" aria-hidden="true">
+        <div className="login-art-copy">
           <strong>{branding.name}</strong>
-          <span>{branding.tagline}</span>
+          <span>Learning that grows with you, every season.</span>
         </div>
-        <h1>Sign in</h1>
-        <fieldset className="role-picker">
-          <legend>I am a</legend>
-          {ROLE_TABS.map((r) => (
-            <label key={r.value} className={role === r.value ? 'role-option on' : 'role-option'}>
-              <input type="radio" name="role" value={r.value} checked={role === r.value} onChange={() => pickRole(r.value)} />
-              <span className="role-icon"><Icon name={r.icon} size={20} /></span>
-              <span className="role-label">{r.label}</span>
-              <span className="role-radio" aria-hidden="true" />
-            </label>
-          ))}
+        <BlossomTree />
+      </aside>
+      <form className="login-card glass pro" onSubmit={submit} noValidate={false}>
+        <div className="login-brand">
+          {branding.logoUrl
+            ? <img src={branding.logoUrl} alt="" />
+            : <span className="login-mark" aria-hidden="true">{branding.name.slice(0, 1)}</span>}
+          <div>
+            <strong>{branding.name}</strong>
+            <span>{branding.tagline}</span>
+          </div>
+        </div>
+
+        <div className="login-title">
+          <h1>Welcome back</h1>
+          <p>Sign in to continue to your account.</p>
+        </div>
+
+        <fieldset className="role-segment">
+          <legend>Sign in as</legend>
+          <div className="role-segment-track">
+            {ROLE_TABS.map((r) => (
+              <label key={r.value} className={role === r.value ? 'on' : undefined}>
+                <input type="radio" name="role" value={r.value} checked={role === r.value} onChange={() => pickRole(r.value)} />
+                <span>{r.label}</span>
+              </label>
+            ))}
+          </div>
         </fieldset>
-        <label>Email<input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required /></label>
-        <label>Password<input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required /></label>
+
+        <label className="field">
+          <span className="field-label">Email address</span>
+          <span className="field-box">
+            <Icon name="Mail" size={16} />
+            <input type="email" autoComplete="username" placeholder="name@school.edu" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          </span>
+        </label>
+        <label className="field">
+          <span className="field-label">Password</span>
+          <span className="field-box">
+            <Icon name="Lock" size={16} />
+            <input type={showPassword ? 'text' : 'password'} autoComplete="current-password" placeholder="Enter your password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+            <button type="button" className="field-toggle" onClick={() => setShowPassword((v) => !v)} aria-label={showPassword ? 'Hide password' : 'Show password'}>
+              <Icon name={showPassword ? 'EyeOff' : 'Eye'} size={16} />
+            </button>
+          </span>
+        </label>
+
         {error && <div className="login-error" role="alert">{error}</div>}
-        <button className="button login-submit" disabled={busy}>{busy ? 'Signing in…' : `Sign in as ${ROLE_TABS.find((r) => r.value === role).label.toLowerCase()}`}</button>
+        <button className="login-submit" disabled={busy}>
+          {busy ? 'Signing in…' : 'Sign in'}
+        </button>
+        <p className="login-foot">Forgot your password? Contact your school office.</p>
       </form>
     </div>
   );

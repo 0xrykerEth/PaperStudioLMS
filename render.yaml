@@ -1,0 +1,30 @@
+# One institute = one web service + one MongoDB database.
+# On render.com: New → Blueprint → pick this repo. Render asks for the values marked sync: false.
+# For another institute, deploy the blueprint again with a different name and values.
+services:
+  - type: web
+    name: papertree-demo            # change per institute, e.g. papertree-sunrise
+    runtime: node
+    plan: free                      # "starter" (paid) never sleeps; free sleeps after 15 min idle
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGO_URI               # Atlas connection string ending in the institute's database name
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true          # Render creates a long random secret
+      - key: TZ
+        value: Asia/Kolkata
+      - key: INSTITUTE_NAME
+        sync: false
+      - key: INSTITUTE_TAGLINE
+        value: Learning portal
+      - key: PRIMARY_COLOR
+        value: "#5947bd"
+      - key: ACCENT_COLOR
+        value: "#7654dd"
+      - key: LOGO_URL
+        sync: false

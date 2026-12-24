@@ -13,9 +13,27 @@ function configureDns() {
   dns.setServers(setting.split(',').map((s) => s.trim()).filter(Boolean));
 }
 
-export async function connectDB() {
-  configureDns();
-  mongoose.set('strictQuery', true);
-  await mongoose.connect(env.mongoUri, { serverSelectionTimeoutMS: 10000 });
-  console.log(`MongoDB connected: ${mongoose.connection.name}`);
+// Connects once and reuses the connection. Safe to call on every request: on serverless hosts
+// (Vercel) a warm instance reuses its connection, and a failed attempt is retried on the next call.
+let connecting = null;
+
+export function connectDB() {
+  if (mongoose.connection.readyState === 1) return Promise.resolve(mongoose.connection);
+  if (!connecting) {
+    configureDns();
+    mongoose.set('strictQuery', true);
+    connecting = mongoose.connect(env.mongoUri, { serverSelectionTimeoutMS: 10000 })
+      .then((m) => { console.log(`MongoDB connected: ${m.connection.name}`); return m.connection; })
+      .catch((err) => { connecting = null; throw err; });
+  }
+  return connecting;
+}
+
+// Plain-language hint for the most common connection problems
+export function explainDbError(err) {
+  const msg = err?.message || '';
+  if (/querySrv|ENOTFOUND|ECONNREFUSED/.test(msg)) return 'DNS problem: check MONGO_URI, or set DNS_SERVERS=system (or another DNS server).';
+  if (/whitelist|Server selection timed out|ReplicaSetNoPrimary/i.test(msg)) return 'Atlas is probably blocking this server: Atlas → Security → Network Access.';
+  if (/auth|bad auth|Authentication failed/i.test(msg)) return 'Wrong database username or password in MONGO_URI (Atlas → Database Access).';
+  return '';
 }

@@ -1,5 +1,9 @@
 import 'dotenv/config';
 
+// The institute's time zone decides what "today" is (attendance, assignments, tests).
+// Some hosts (e.g. Vercel) don't let you set TZ directly, so INSTITUTE_TIMEZONE is applied here at startup.
+if (process.env.INSTITUTE_TIMEZONE) process.env.TZ = process.env.INSTITUTE_TIMEZONE;
+
 function required(name) {
   const value = process.env[name];
   if (!value) throw new Error(`Missing ${name} in server/.env (see .env.example)`);

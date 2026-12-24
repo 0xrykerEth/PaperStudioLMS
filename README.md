@@ -75,6 +75,19 @@ when you go back to `npm run dev`.
 Free Render services sleep after 15 minutes without visitors and take about a minute to wake;
 a paid instance stays on. Each new institute = deploy the blueprint again with its own database name and branding.
 
+## Hosting on Vercel (alternative to Render)
+
+`vercel.json` deploys the repo as one Vercel project with two services:
+`client` (the Vite app, serves every page) and `server` (Express, receives `/api/...`). Same domain, so login cookies just work.
+
+1. Import the GitHub repo at vercel.com/new (keep the root directory as the repo root).
+2. Project → Settings → Environment Variables: `MONGO_URI`, `JWT_SECRET`, `INSTITUTE_TIMEZONE` (not `TZ`, which Vercel reserves),
+   `INSTITUTE_NAME`, and optionally `INSTITUTE_TAGLINE`, `PRIMARY_COLOR`, `ACCENT_COLOR`, `LOGO_URL`.
+3. Atlas → Network Access must allow Vercel (0.0.0.0/0 with a strong database password).
+4. Test locally with `vercel dev` from the repo root.
+
+Note: the login attempt limiter is kept in memory, so on Vercel each running instance counts separately.
+
 ## White-labelling a new institute
 
 Everything that differs per institute is in `server/.env`:

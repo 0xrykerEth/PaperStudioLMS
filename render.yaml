@@ -16,7 +16,7 @@ services:
         sync: false
       - key: JWT_SECRET
         generateValue: true          # Render creates a long random secret
-      - key: TZ
+      - key: INSTITUTE_TIMEZONE
         value: Asia/Kolkata
       - key: INSTITUTE_NAME
         sync: false

@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import express from 'express';
 import cookieParser from 'cookie-parser';
 import { env } from './config/env.js';
-import { connectDB } from './config/db.js';
+import { connectDB, explainDbError } from './config/db.js';
 import authRoutes from './routes/auth.js';
 import configRoutes from './routes/config.js';
 import studentRoutes from './routes/students.js';
@@ -17,7 +17,18 @@ app.use(express.json({ limit: '1mb' }));
 app.use(cookieParser());
 
 app.get('/api/health', (_req, res) => res.json({ ok: true }));
-app.use('/api/config', configRoutes);
+app.use('/api/config', configRoutes); // branding only: works even if the database is down
+
+// Every other API route needs the database: connect on first use, reuse afterwards.
+app.use('/api', async (_req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (err) {
+    console.error('❌ Could not connect to MongoDB:', err.message, explainDbError(err));
+    res.status(503).json({ error: 'The database is unavailable right now. Please try again in a moment.' });
+  }
+});
 app.use('/api/auth', authRoutes);
 app.use('/api/students', studentRoutes);
 app.use('/api/principal', principalRoutes);
@@ -40,21 +51,19 @@ app.use((err, req, res, _next) => {
   res.status(status).json({ error: status >= 500 ? 'Something went wrong' : err.message });
 });
 
-try {
-  await connectDB();
-} catch (err) {
-  console.error('\n❌ Could not connect to MongoDB:', err.message);
-  if (/querySrv|ENOTFOUND|ECONNREFUSED/.test(err.message)) {
-    console.error('   DNS problem: check MONGO_URI in server/.env, or set DNS_SERVERS=system (or another DNS server).');
-  } else if (/whitelist|Server selection timed out|ReplicaSetNoPrimary/i.test(err.message)) {
-    console.error('   Atlas is probably blocking your IP: Atlas → Security → Network Access → Add Current IP Address.');
-  } else if (/auth|bad auth|Authentication failed/i.test(err.message)) {
-    console.error('   Wrong database username or password in MONGO_URI (Atlas → Database Access).');
+// Vercel runs the exported app as a function (it sets VERCEL=1). Everywhere else
+// (npm run dev, npm start, Render, your own computer) we start a normal server.
+export default app;
+
+if (!process.env.VERCEL) {
+  try {
+    await connectDB();
+  } catch (err) {
+    console.error('\n❌ Could not connect to MongoDB:', err.message);
+    const hint = explainDbError(err);
+    if (hint) console.error(`   ${hint}`);
+    console.error('   The API will keep retrying on each request. Fix the problem, then reload the page.\n');
   }
-  console.error('   The API is not running. Fix the problem and save any file (or restart `npm run dev`).\n');
-  process.exitCode = 1;
-}
-if (!process.exitCode) {
   app.listen(env.port, () => {
     console.log(`Running on http://localhost:${env.port}`);
     if (env.isProd && !fs.existsSync(clientDist)) console.log('⚠️  client/dist not found: run "npm run build" first, or use "npm run serve".');

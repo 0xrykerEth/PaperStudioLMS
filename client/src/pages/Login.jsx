@@ -6,15 +6,6 @@ import { ROLE_HOME } from '../navigation.js';
 import Icon from '../components/Icon.jsx';
 import BlossomTree, { FallingPetals } from '../components/BlossomTree.jsx';
 
-const ROLE_TABS = [
-  { value: 'student', label: 'Student', icon: 'GraduationCap' },
-  { value: 'parent', label: 'Parent', icon: 'users' },
-  { value: 'teacher', label: 'Teacher', icon: 'BookOpen' },
-  { value: 'principal', label: 'Principal', icon: 'ShieldCheck' },
-];
-const LAST_ROLE = 'pt_login_role';
-const readRole = () => { try { return localStorage.getItem(LAST_ROLE) || 'student'; } catch { return 'student'; } };
-
 export default function Login() {
   const { user, login } = useAuth();
   const branding = useBranding();
@@ -25,12 +16,6 @@ export default function Login() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [role, setRole] = useState(readRole);
-  const pickRole = (value) => {
-    setRole(value);
-    setError('');
-    try { localStorage.setItem(LAST_ROLE, value); } catch { /* not available */ }
-  };
 
   if (user) return <Navigate to={ROLE_HOME[user.role]} replace />;
 
@@ -39,7 +24,7 @@ export default function Login() {
     setError('');
     setBusy(true);
     try {
-      const loggedIn = await login(email, password, role);
+      const loggedIn = await login(email, password);
       const home = ROLE_HOME[loggedIn.role];
       const from = location.state?.from;
       navigate(from && from.startsWith(home) ? from : home, { replace: true });
@@ -77,17 +62,6 @@ export default function Login() {
           <p>Sign in to continue to your account.</p>
         </div>
 
-        <fieldset className="role-segment">
-          <legend>Sign in as</legend>
-          <div className="role-segment-track">
-            {ROLE_TABS.map((r) => (
-              <label key={r.value} className={role === r.value ? 'on' : undefined}>
-                <input type="radio" name="role" value={r.value} checked={role === r.value} onChange={() => pickRole(r.value)} />
-                <span>{r.label}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
 
         <label className="field">
           <span className="field-label">Email address</span>

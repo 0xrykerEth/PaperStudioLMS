@@ -6,6 +6,8 @@ import Icon from '../../components/Icon.jsx';
 import { PageBody, Modal, Field, ErrorNote, Empty, Loading, generatePassword } from '../../components/ui.jsx';
 import { LoginDetails, ResetPassword } from '../../components/accounts.jsx';
 import { api } from '../../api/client.js';
+import ImportStudents from './ImportStudents.jsx';
+import ParentsDialog from './ParentsDialog.jsx';
 
 export default function StudentsPage() {
   const [params, setParams] = useSearchParams();
@@ -13,6 +15,9 @@ export default function StudentsPage() {
   const [search, setSearch] = useState('');
   const [editing, setEditing] = useState(null); // null | 'new' | student
   const [resetting, setResetting] = useState(null);
+  const [importing, setImporting] = useState(false);
+  const [parentsFor, setParentsFor] = useState(null); // student id
+  const { open } = useOutletContext();
 
   const classes = useQuery({ queryKey: ['principal', 'classes'], queryFn: () => api('/principal/classes') });
   const students = useQuery({
@@ -35,6 +40,7 @@ export default function StudentsPage() {
           </select>
           <label className="search-input"><Icon name="Search" size={14} /><input placeholder="Search name, email or roll no." value={search} onChange={(e) => setSearch(e.target.value)} /></label>
           <span className="toolbar-spacer" />
+          <button className="button btn-ghost" onClick={() => setImporting(true)} disabled={!classes.data?.classes.length}><Icon name="ArrowDownToLine" size={14} />Import CSV</button>
           <button className="button btn-primary" onClick={() => setEditing('new')} disabled={!classes.data?.classes.length}>Add student</button>
         </div>
 
@@ -57,10 +63,10 @@ export default function StudentsPage() {
         ) : students.isPending ? <Loading /> : (
           <div className="card table-card">
             {list.length === 0 ? (
-              <Empty title={search ? 'No students match your search' : 'No students here yet'}>{!search && 'Use "Add student" to enrol someone.'}</Empty>
+              <Empty title={search ? 'No students match your search' : 'No students here yet'}>{!search && 'Use "Import CSV" to add a whole section, or "Add student" for one.'}</Empty>
             ) : (
               <table className="data-table">
-                <thead><tr><th>Roll no.</th><th>Student</th>{!classId && <th>Class</th>}<th>Phone</th><th>Status</th><th /></tr></thead>
+                <thead><tr><th>Roll no.</th><th>Student</th>{!classId && <th>Class</th>}<th>Phone</th><th>Parent</th><th>Status</th><th /></tr></thead>
                 <tbody>
                   {list.map((s) => (
                     <tr key={s._id} className={s.active ? '' : 'row-muted'}>
@@ -68,6 +74,7 @@ export default function StudentsPage() {
                       <td><strong>{s.name}</strong><small>{s.email}</small></td>
                       {!classId && <td>{s.batch ? <button className="btn-link" onClick={() => setClass(s.batch._id)}>{s.batch.name}</button> : <span className="muted">None</span>}</td>}
                       <td>{s.phone || <span className="muted">—</span>}</td>
+                      <td className="parent-cell"><ParentCell student={s} onOpen={() => setParentsFor(s._id)} /></td>
                       <td><span className={s.active ? 'status-pill ok' : 'status-pill off'}>{s.active ? 'Active' : 'Deactivated'}</span></td>
                       <td className="row-actions">
                         <button className="btn-link" onClick={() => setEditing(s)}>Edit</button>
@@ -88,6 +95,13 @@ export default function StudentsPage() {
           defaultClass={classId}
           onClose={() => setEditing(null)}
         />
+      )}
+      {importing && (
+        <ImportStudents classes={classes.data?.classes || []} defaultClass={classId} onClose={() => setImporting(false)}
+          onDone={(data) => data.students.length && setClass(classId)} />
+      )}
+      {parentsFor && list.find((s) => s._id === parentsFor) && (
+        <ParentsDialog student={list.find((s) => s._id === parentsFor)} notify={open} onClose={() => setParentsFor(null)} />
       )}
       {resetting && <ResetPassword user={resetting} endpoint={`/principal/students/${resetting._id}/password`} onClose={() => setResetting(null)} />}
     </>
@@ -171,4 +185,26 @@ function StudentForm({ student, classes, defaultClass, onClose }) {
       <ErrorNote error={save.error} />
     </Modal>
   );
+}
+
+function ParentCell({ student, onOpen }) {
+  const parents = student.parents || [];
+  const contact = student.parentContact;
+  if (parents.length) {
+    return (
+      <button className="parent-chip" onClick={onOpen} title="Manage parents">
+        <strong>{parents.map((p) => p.name).join(', ')}</strong>
+        <small>{parents.map((p) => p.phone).filter(Boolean).join(', ') || 'No phone'}</small>
+      </button>
+    );
+  }
+  if (contact?.name || contact?.phone) {
+    return (
+      <button className="parent-chip no-login" onClick={onOpen} title="Add an email to give this parent a login">
+        <strong>{contact.name || 'Parent'}</strong>
+        <small>{contact.phone || 'No phone'} · no login</small>
+      </button>
+    );
+  }
+  return <button className="btn-link" onClick={onOpen}>+ Add parent</button>;
 }

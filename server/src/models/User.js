@@ -16,6 +16,8 @@ const userSchema = new Schema(
     // Students only
     batch: { type: Schema.Types.ObjectId, ref: 'Batch', index: true },
     rollNumber: String,
+    // Students only: a parent's name/phone kept on file when they don't have a login (yet)
+    parentContact: { name: String, phone: String },
 
     // Teachers only: subjects they are qualified to teach (used when building the routine)
     subjects: [{ type: Schema.Types.ObjectId, ref: 'Subject' }],

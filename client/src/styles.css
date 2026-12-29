@@ -952,3 +952,57 @@ html, body { overflow-x: clip; }
   .pro .login-foot { padding-top: 12px; }
 }
 @media (max-width: 599px) { .login-page.with-blossom .login-card { margin-top: clamp(130px, 27vh, 230px); } }
+
+/* ---------- Principal: CSV import and parents ---------- */
+.import-steps { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 12px; margin-bottom: 12px; }
+.file-drop { position: relative; display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 8px 12px; border: 1.5px dashed #cfc5ef; border-radius: 10px; background: #faf8ff; color: #6a4acb; font-size: 12px; cursor: pointer; }
+.file-drop:hover { background: #f3efff; border-color: #a991f0; }
+.file-drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.file-drop span { color: #4c4864; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.file-drop:has(input:focus-visible) { outline: 3px solid #ac93ff; outline-offset: 2px; }
+.import-help { background: #f8f6fd; border-radius: 10px; padding: 12px 14px; font-size: 12px; color: #5b5774; line-height: 1.5; }
+.import-help strong { font-size: 12px; color: #2f2b48; }
+.import-help p { margin: 4px 0 0; }
+.import-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 10px; }
+.import-target { margin-left: auto; font-size: 12px; color: var(--muted); }
+.import-table-wrap { max-height: 46dvh; overflow: auto; border: 1px solid var(--line); border-radius: 10px; }
+.import-table td { vertical-align: top; }
+.import-table td small { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
+.import-table tr.row-bad td { background: #fff7f8; }
+.import-check { display: grid; gap: 3px; min-width: 190px; }
+.import-check .msg { font-size: 11px; line-height: 1.35; }
+.msg.ok { color: #2f7a53; font-weight: 600; }
+.msg.bad { color: #ad3646; }
+.msg.warn { color: #8f6a1c; }
+.import-done { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+.import-done > div { background: #f8f6fd; border-radius: 12px; padding: 12px; display: grid; gap: 2px; }
+.import-done strong { font-size: 22px; font-weight: 700; color: var(--purple); }
+.import-done span { font-size: 11px; color: var(--muted); }
+.import-done > div.bad strong { color: #ad3646; }
+.import-logins { display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 12px; background: #fff8e8; border: 1px solid #f3e0b0; margin-bottom: 10px; }
+.import-logins strong { font-size: 13px; color: #5c4515; }
+.import-logins p { margin: 4px 0 0; font-size: 11.5px; color: #7d6427; line-height: 1.45; }
+.import-logins .button { flex-shrink: 0; }
+
+.parent-cell { min-width: 150px; }
+.parent-chip { border: 0; background: #f6f3ff; border-radius: 9px; padding: 6px 10px; text-align: left; display: grid; gap: 1px; cursor: pointer; max-width: 220px; }
+.parent-chip:hover { background: #ece5ff; }
+.parent-chip strong { font-size: 12px; color: #2f2b48; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.parent-chip small { font-size: 10.5px; color: #77738f; }
+.parent-chip.no-login { background: #fff6e6; }
+.parent-chip.no-login:hover { background: #ffeccb; }
+.parent-list { display: grid; gap: 8px; }
+.parent-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; }
+.parent-row > div:first-child { display: grid; gap: 2px; min-width: 0; }
+.parent-row strong { font-size: 13px; display: flex; align-items: center; gap: 8px; }
+.parent-row small { font-size: 11.5px; color: #6f6a86; }
+.parent-edit { padding: 12px; border: 1px solid #e4dcff; border-radius: 12px; background: #fbfaff; }
+.form-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+@media (max-width: 760px) {
+  .import-steps { grid-template-columns: 1fr; }
+  .import-done { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .import-logins { flex-direction: column; align-items: stretch; }
+  .parent-row { flex-direction: column; align-items: flex-start; }
+  .import-target { margin-left: 0; }
+}

@@ -8,6 +8,7 @@ import classes from './classes.js';
 import routine from './routine.js';
 import teacherAttendance from './teacherAttendance.js';
 import students from './students.js';
+import parents from './parents.js';
 
 // Everything under /api/principal is for the principal only.
 const router = Router();
@@ -31,6 +32,7 @@ router.get('/overview', asyncHandler(async (req, res) => {
 
 router.use('/teachers', teachers);
 router.use('/students', students);
+router.use('/parents', parents);
 router.use('/', classes); // /classes and /subjects
 router.use('/routine', routine);
 router.use('/teacher-attendance', teacherAttendance);
